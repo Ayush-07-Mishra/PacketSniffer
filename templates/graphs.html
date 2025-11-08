@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="refresh" content="5">
+    <title>📊 Graphical Analysis - Network Security</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #0d1117 0%, #161b22 50%, #1a1f2e 100%);
+            color: #c9d1d9;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 20px;
+            background: linear-gradient(135deg, rgba(0, 245, 212, 0.1) 0%, rgba(131, 56, 236, 0.1) 100%);
+            border-radius: 20px;
+            border: 2px solid transparent;
+            background-clip: padding-box;
+            position: relative;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: 20px;
+            padding: 2px;
+            background: linear-gradient(135deg, #00f5d4, #8338ec, #ff006e);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            z-index: -1;
+        }
+
+        .header h1 {
+            font-size: 48px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #00f5d4 0%, #00bbf9 25%, #8338ec 50%, #ff006e 75%, #ffbe0b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            text-shadow: 0 0 30px rgba(0, 245, 212, 0.5);
+        }
+
+        .header p {
+            font-size: 18px;
+            color: #8b949e;
+        }
+
+        /* Back Button */
+        .back-button {
+            display: inline-block;
+            padding: 15px 30px;
+            background: linear-gradient(135deg, rgba(0, 245, 212, 0.2), rgba(131, 56, 236, 0.2));
+            color: #00f5d4;
+            text-decoration: none;
+            border-radius: 50px;
+            border: 2px solid #00f5d4;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            margin-bottom: 30px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .back-button:hover {
+            background: linear-gradient(135deg, #00f5d4, #00bbf9);
+            color: #0d1117;
+            transform: translateX(-5px);
+            box-shadow: 0 10px 30px rgba(0, 245, 212, 0.4);
+        }
+
+        /* Chart Container */
+        .chart-container {
+            background: rgba(22, 27, 34, 0.6);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid rgba(0, 245, 212, 0.2);
+            margin-bottom: 30px;
+            transition: all 0.3s ease;
+        }
+
+        .chart-container:hover {
+            border-color: #00f5d4;
+            box-shadow: 0 10px 40px rgba(0, 245, 212, 0.2);
+            transform: translateY(-5px);
+        }
+
+        .chart-container h2 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #00f5d4;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(0, 245, 212, 0.3);
+        }
+
+        .chart-container img {
+            width: 100%;
+            height: auto;
+            border-radius: 10px;
+        }
+
+        .chart-description {
+            color: #8b949e;
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(0, 245, 212, 0.05);
+            border-left: 3px solid #00f5d4;
+            border-radius: 5px;
+        }
+
+        .no-data {
+            text-align: center;
+            color: #8b949e;
+            font-size: 16px;
+            padding: 40px;
+        }
+
+        /* Grid Layout for Charts */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(600px, 1fr));
+            gap: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 32px;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-container {
+                padding: 20px;
+            }
+        }
+
+        /* Button Container */
+        .button-container {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .button-container .back-button {
+            margin: 0;
+        }
+
+        .network-graph-button {
+            display: inline-block;
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #8338ec 0%, #ff006e 100%);
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 15px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: 2px solid rgba(131, 56, 236, 0.5);
+            box-shadow: 0 0 20px rgba(131, 56, 236, 0.3);
+        }
+
+        .network-graph-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 30px rgba(131, 56, 236, 0.6), 0 10px 25px rgba(0, 0, 0, 0.3);
+            border-color: rgba(255, 0, 110, 0.8);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="button-container">
+            <a href="/" class="back-button">
+                ← Back to Dashboard
+            </a>
+            <a href="/network-graph" class="network-graph-button">
+                🕸️ View Network Attack Graph (3D)
+            </a>
+        </div>
+
+        <div class="header">
+            <h1>📊 GRAPHICAL ANALYSIS</h1>
+            <p>Advanced threat visualization & analytics</p>
+        </div>
+
+        <div class="chart-container">
+            <h2>📈 Threats Over Time (Hourly)</h2>
+            <p class="chart-description">This line chart shows when threats were detected throughout the day. Spikes indicate periods of high suspicious activity. Each point shows the exact number of threats detected in that hour.</p>
+            {% if charts.threats_over_time %}
+            <img src="data:image/png;base64,{{ charts.threats_over_time }}" alt="Threats Over Time">
+            {% else %}
+            <p class="no-data">No data available</p>
+            {% endif %}
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-container">
+                <h2>🔥 Threat Level Distribution</h2>
+                <p class="chart-description">Shows the severity breakdown of all detected threats. Each slice represents a threat level (CRITICAL, HIGH, MEDIUM, LOW) with both percentage and event count.</p>
+                {% if charts.threat_levels %}
+                <img src="data:image/png;base64,{{ charts.threat_levels }}" alt="Threat Levels">
+                {% else %}
+                <p class="no-data">No data available</p>
+                {% endif %}
+            </div>
+
+            <div class="chart-container">
+                <h2>📡 Protocol Distribution</h2>
+                <p class="chart-description">Displays which network protocols (TCP, UDP, ICMP) are most frequently involved in suspicious activity. Higher bars indicate more threats on that protocol.</p>
+                {% if charts.protocols %}
+                <img src="data:image/png;base64,{{ charts.protocols }}" alt="Protocols">
+                {% else %}
+                <p class="no-data">No data available</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <h2>🎯 Top 10 Event Types</h2>
+            <p class="chart-description">Lists the most common types of threats detected (e.g., Port Scanning, Credential Detection, Advanced Threats). Longer bars mean more occurrences of that threat type.</p>
+            {% if charts.event_types %}
+            <img src="data:image/png;base64,{{ charts.event_types }}" alt="Event Types">
+            {% else %}
+            <p class="no-data">No data available</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network Security Dashboard</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background-color: #f0f2f5; color: #333; margin: 0; padding: 20px; }
+        .container { max-width: 1200px; margin: auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        h1, h2 { color: #1d2129; }
+        h1 { text-align: center; border-bottom: 2px solid #e7e7e7; padding-bottom: 10px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-top: 20px; }
+        .card { background: #f9f9f9; padding: 15px; border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+        .card h3 { margin-top: 0; color: #4b4f56; border-bottom: 1px solid #ddd; padding-bottom: 5px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { text-align: left; padding: 8px; border-bottom: 1px solid #ddd; }
+        th { background-color: #f5f6f7; }
+        .threat-HIGH { color: #dc3545; font-weight: bold; }
+        .threat-CRITICAL { color: #8B0000; font-weight: bold; }
+        .threat-MEDIUM { color: #ffc107; }
+        .threat-LOW { color: #28a745; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛡️ Network Security Dashboard</h1>
+        
+        <div class="grid">
+            <div class="card">
+                <h3>Summary</h3>
+                <p><strong>Total Events:</strong> {{ summary.total_events }}</p>
+                <p><strong>Unique Sources:</strong> {{ summary.unique_source_ips }}</p>
+                <p><strong>Report Generated:</strong> {{ summary.report_generated }}</p>
+            </div>
+
+            <div class="card">
+                <h3>Threat Levels</h3>
+                <img src="data:image/png;base64,{{ charts.threat_levels }}" alt="Threat Level Distribution">
+            </div>
+
+            <div class="card">
+                <h3>Protocol Distribution</h3>
+                <img src="data:image/png;base64,{{ charts.protocols }}" alt="Protocol Distribution">
+            </div>
+        </div>
+
+        <div class="card" style="margin-top: 20px;">
+            <h2>Top 10 Threatening Source IPs</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>IP Address</th>
+                        <th>Count</th>
+                        <th>Geolocation</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ip, data in summary.top_10_source_ips.items() %}
+                    <tr>
+                        <td>{{ ip }}</td>
+                        <td>{{ data.count }}</td>
+                        <td>{{ data.location }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card" style="margin-top: 20px;">
+            <h2>Recent Events</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>Source IP</th>
+                        <th>Destination IP</th>
+                        <th>Threat Level</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for event in recent_events %}
+                    <tr>
+                        <td>{{ event.timestamp }}</td>
+                        <td>{{ event.source_ip }}</td>
+                        <td>{{ event.dest_ip }}</td>
+                        <td><span class="threat-{{ event.threat_level }}">{{ event.threat_level }}</span></td>
+                        <td>{{ event.description }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</body>
+</html>

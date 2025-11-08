@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="refresh" content="30">
+    <title>🕸️ Network Attack Graph - 3D Visualization</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #0d1117 0%, #161b22 100%);
+            color: #e6edf3;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #8338ec 0%, #ff006e 100%);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(131, 56, 236, 0.3);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-align: center;
+            color: #ffffff;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 1.1rem;
+            color: #ffffff;
+            opacity: 0.9;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .nav-button {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #00f5d4 0%, #00d4aa 100%);
+            color: #0d1117;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 245, 212, 0.3);
+        }
+
+        .nav-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 245, 212, 0.5);
+        }
+
+        .nav-button.secondary {
+            background: linear-gradient(135deg, #8338ec 0%, #6b28c9 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 15px rgba(131, 56, 236, 0.3);
+        }
+
+        .nav-button.secondary:hover {
+            box-shadow: 0 6px 20px rgba(131, 56, 236, 0.5);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(22, 27, 34, 0.6);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(0, 245, 212, 0.3);
+            border-radius: 15px;
+            padding: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 245, 212, 0.3);
+            border-color: rgba(0, 245, 212, 0.6);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #8b949e;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #00f5d4 0%, #8338ec 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .graph-container {
+            background: rgba(22, 27, 34, 0.6);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(0, 245, 212, 0.3);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .instructions {
+            background: rgba(131, 56, 236, 0.1);
+            border: 2px solid rgba(131, 56, 236, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .instructions h3 {
+            color: #8338ec;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .instructions ul {
+            margin-left: 20px;
+            line-height: 1.8;
+        }
+
+        .instructions li {
+            color: #e6edf3;
+        }
+
+        .threat-legend {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 15px;
+            background: rgba(22, 27, 34, 0.8);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid #ffffff;
+        }
+
+        .legend-color.critical {
+            background: #ff006e;
+        }
+
+        .legend-color.high {
+            background: #fb5607;
+        }
+
+        .legend-color.medium {
+            background: #ffbe0b;
+        }
+
+        .legend-color.low {
+            background: #00f5d4;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #8b949e;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🕸️ Network Attack Graph</h1>
+        <p>Interactive 3D Visualization of IP Attack Relationships</p>
+    </div>
+
+    <div class="nav-buttons">
+        <a href="/" class="nav-button">← Back to Dashboard</a>
+        <a href="/graphs" class="nav-button secondary">📊 View Charts</a>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">Total Connections</div>
+            <div class="stat-value">{{ summary.total_connections }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Unique Sources</div>
+            <div class="stat-value">{{ summary.unique_sources }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Unique Destinations</div>
+            <div class="stat-value">{{ summary.unique_destinations }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Network Complexity</div>
+            <div class="stat-value">{{ "%.1f" | format(summary.unique_sources * summary.unique_destinations / 100.0) }}</div>
+        </div>
+    </div>
+
+    <div class="instructions">
+        <h3>📖 How to Use This Graph:</h3>
+        <ul>
+            <li><strong>Rotate:</strong> Click and drag to rotate the 3D graph</li>
+            <li><strong>Zoom:</strong> Scroll or pinch to zoom in/out</li>
+            <li><strong>Pan:</strong> Right-click and drag to move the view</li>
+            <li><strong>Hover:</strong> Hover over nodes to see detailed IP information</li>
+            <li><strong>Node Size:</strong> Larger nodes = more attack activity from that IP</li>
+            <li><strong>Lines:</strong> Show connection paths (source → destination)</li>
+            <li><strong>Colors:</strong> Node colors indicate threat level (see legend)</li>
+        </ul>
+    </div>
+
+    <div class="threat-legend">
+        <div class="legend-item">
+            <div class="legend-color critical"></div>
+            <span>CRITICAL Threat</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color high"></div>
+            <span>HIGH Threat</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color medium"></div>
+            <span>MEDIUM Threat</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color low"></div>
+            <span>LOW Threat</span>
+        </div>
+    </div>
+
+    <div class="graph-container">
+        {{ network_graph | safe }}
+    </div>
+
+    <div class="footer">
+        <p>🔄 Auto-refreshes every 30 seconds | Generated: {{ summary.get('timestamp', 'N/A') }}</p>
+        <p>💡 Tip: This graph shows who attacks whom - Follow the arrows to see attack directions!</p>
+    </div>
+</body>
+</html>

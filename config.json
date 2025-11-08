@@ -1,0 +1,23 @@
+{
+  "detection_thresholds": {
+    "max_login_attempts": 5,
+    "large_transfer_mb": 1,
+    "max_unusual_ports": 10,
+    "dns_tunnel_threshold": 20,
+    "entropy_threshold": 7.5
+  },
+  "credential_keywords": [
+    "user", "username", "pass", "password", "login", "auth", 
+    "credential", "token", "api_key", "secret"
+  ],
+  "suspicious_user_agents": [
+    "sqlmap", "nmap", "nikto", "burpsuite", "metasploit"
+  ],
+  "advanced_features": {
+    "behavioral_analysis": true,
+    "entropy_analysis": true,
+    "crypto_detection": true,
+    "dns_tunneling_detection": true,
+    "database_logging": true
+  }
+}
